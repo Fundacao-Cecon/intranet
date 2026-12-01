@@ -168,6 +168,42 @@ O CI roda tudo a cada push e Pull Request, mais cobertura e PHPStan (nível 5).
 
 Estratégia completa em [estrategia-de-testes.md](docs/estrategia-de-testes.md).
 
+## 🛠️ Processo de desenvolvimento
+
+A nova versão (Laravel em `api/` + Next.js em `web/`) é desenvolvida em `develop`. O sistema atual (legado) segue em produção, congelado, até a troca. Guia completo: [ambientes.md](docs/ambientes.md). Decisão: [ADR 0009](docs/decisoes/0009-ambientes-na-vm.md).
+
+| Ambiente | Onde | Endereço | Versão |
+|---|---|---|---|
+| **Local** | seu computador | `http://localhost:8080/novo/` | o que você está editando |
+| **Desenvolvimento** | VM, `/var/www/html/Intranet-dev` | `http://192.168.30.8:8080/novo/` | uma branch do GitHub, em geral `develop` |
+| **Produção** | VM, `/var/www/html/Intranet` | `http://192.168.30.8/Intranet/` | só releases (hoje, o legado) |
+
+```mermaid
+flowchart LR
+    L[Local<br/>feature/Txxx] -->|push + PR| G[GitHub<br/>CI verde]
+    G -->|deploy-dev.ps1| D[Desenvolvimento<br/>VM :8080]
+    D -->|teste ok| M[merge em develop]
+    M -->|release + tag em main| P[Produção<br/>VM :80]
+```
+
+1. **Branch:** `feature/Txxx-nome` a partir de `develop`. Teste primeiro, depois o código.
+2. **Antes do PR:** rode o que o CI roda.
+   - Em `api/`: `php artisan test`, `vendor/bin/pint --test` e `vendor/bin/phpstan analyse`.
+   - Em `web/`: `npm test -- --run`, `npm run lint`, `npm run typecheck` e `npm run build`.
+3. **PR para `develop`**, com o CI verde.
+4. **Testar na VM:** na raiz do repositório, rode `.\deploy\vm\deploy-dev.ps1 -Ref feature/Txxx-nome`. O script:
+   - compila o front no commit exato;
+   - publica em `Intranet-dev`;
+   - roda as migrations;
+   - confere a API.
+5. **Depois do merge:** rode `.\deploy\vm\deploy-dev.ps1`, sem `-Ref`, para o ambiente de testes voltar a `develop`.
+6. **Produção:** só por release (`release/X.Y.Z` → `main` + tag), seguindo o [git-flow.md](docs/git-flow.md).
+
+**Regras:**
+- não edite arquivos direto na VM, porque o próximo deploy desfaz a mudança;
+- cada ambiente tem o próprio banco, então **nunca** copie o `database.db` da produção para o desenvolvimento;
+- tire um snapshot da VM no Proxmox antes de mexer em pacotes, no Apache ou no PHP.
+
 ## 🤝 Contribuindo
 
 O projeto usa **Git Flow**: `main` é a produção, `develop` é a integração.
@@ -186,6 +222,7 @@ Faça os commits no padrão [Conventional Commits](https://www.conventionalcommi
 | [docs/README.md](docs/README.md) | Índice completo |
 | [roadmap.md](docs/roadmap.md) | Para onde o projeto vai: migração em fatias para Laravel + Next.js e módulos novos ([ADR-0008](docs/decisoes/0008-laravel-e-nextjs-em-fatias.md)) |
 | [scrum.md](docs/scrum.md) · [kanban.md](docs/kanban.md) | Sprints, cerimônias e quadro de tarefas |
+| [ambientes.md](docs/ambientes.md) | Ambientes (local, desenvolvimento na VM, produção), deploy para testes e caminho do PR à produção |
 | [transicao.md](docs/transicao.md) | Como o sistema atual e a nova stack convivem; piloto, troca e volta atrás |
 | [arquitetura.md](docs/arquitetura.md) | Camadas, fluxo de requisição e rotas |
 | [fluxos.md](docs/fluxos.md) | Fluxos do login à ação final, com diagramas |

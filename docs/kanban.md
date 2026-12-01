@@ -1,6 +1,6 @@
 # Kanban — Intranet FCECON
 
-Retrato do quadro em **05/11/2026** (Sprint 1 revisada e aceita; Sprint 2 a iniciar). O quadro vivo, com arrastar e soltar, está no artefato "Kanban da Intranet" publicado na sessão; este arquivo é o registro versionado. Processo e cerimônias: [scrum.md](scrum.md). Plano: [roadmap.md](roadmap.md).
+Retrato do quadro em **01/12/2026** (Sprint 2 em andamento). O quadro vivo, com arrastar e soltar, está no artefato "Kanban da Intranet" publicado na sessão; este arquivo é o registro versionado. Processo e cerimônias: [scrum.md](scrum.md). Plano: [roadmap.md](roadmap.md).
 
 ## Como ler
 
@@ -16,9 +16,9 @@ Retrato do quadro em **05/11/2026** (Sprint 1 revisada e aceita; Sprint 2 a inic
 | Backlog do produto | 53 | 211 |
 | Backlog da sprint | 0 | 0 |
 | Em andamento | 0 | 0 |
-| Em revisão | 3 | 7 |
-| Concluído | 19 | 50 |
-| **Total** | **75** | **268** |
+| Em revisão | 3 | 8 |
+| Concluído | 20 | 52 |
+| **Total** | **76** | **271** |
 
 ## Sprints
 
@@ -115,7 +115,7 @@ _Vazia._
 |---|:-:|---|---|--:|---|
 | T004 | S0 | E0 Documentação e 0.2.1 | Escrever roadmap, transição, Scrum e kanban | 3 | docs |
 | T005 | S0 | E0 Documentação e 0.2.1 | Ajustar ADRs 0003, 0004 e 0007, README, pendências e estratégia de testes | 2 | docs |
-| T027b | S2 | E1 Fundação e login | Next: tela de troca de senha (depende de T022 a T024 na API) | 2 | feature — Tela de troca de senha: TrocaSenhaForm (3 campos, dica, resumo único de erros), cliente trocarSenha, esquema Zod e botão no painel; erros da API por campo (senha atual, política); 401 volta ao login com aviso; 126 testes, 12 mutações detectadas; conferido no navegador contra a API real, incluindo a queda de uma segunda sessão |
+| T019 | S2 | E1 Fundação e login | Ambientes na VM: Intranet-dev para testes e Intranet para produção | 3 | infra — ADR 0009 e docs/ambientes.md; deploy/vm: otimizar-vm.sh (segurança, desktop removido, ufw, proteções do Apache), preparar-intranet-dev.sh e deploy-dev.ps1/.sh; ensaiado na VM com Apache temporário (2 deploys, proteções conferidas); falta rodar na VM com sudo |
 
 ## Concluído
 
@@ -140,3 +140,4 @@ _Vazia._
 | T022 | S2 | E1 Fundação e login | Trocar a senha derruba as outras sessões | 2 | segurança — As outras sessões caem sozinhas (o SessionGuard deixa o HMAC do hash na sessão e o AuthenticateSession do Sanctum recusa o hash antigo); a atual continua. Provado com uma segunda sessão real. Mutar a config do Sanctum quebra 2 testes; PR #12 |
 | T024 | S2 | E1 Fundação e login | Política de senha: 10+ caracteres e lista de proibidas | 2 | segurança — Regra SenhaForte: 10 a 128 caracteres (caracteres, não bytes), recusa igual ao login, senha comum, sequência (também do avesso) e repetição; todas as mensagens de uma vez; POST /api/v1/auth/password com o limitador do login; PR #12 |
 | T027c | S2 | E1 Fundação e login | Formulários com React Hook Form e Zod (zod/mini) e componente CampoTexto | 2 | feature — Adotado por recomendação de revisão; +26,9 KB gzip no JS do login (zod completo seria +41,4); resumo único de erros acessível; PR #10
+| T027b | S2 | E1 Fundação e login | Next: tela de troca de senha (depende de T022 a T024 na API) | 2 | feature — Tela de troca de senha: TrocaSenhaForm (3 campos, dica, resumo único de erros), cliente trocarSenha, esquema Zod e botão no painel; erros da API por campo (senha atual, política); 401 volta ao login com aviso; 126 testes, 12 mutações detectadas; conferido no navegador contra a API real, incluindo a queda de uma segunda sessão |
